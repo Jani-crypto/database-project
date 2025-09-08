@@ -1,0 +1,86 @@
+CREATE DATABASE hospitalDB;
+USE hospitalDB;
+
+patiens table
+CREATE TABLE Patients (
+    patientID INT AUTO_INCREMENT PRIMARY KEY,
+    firstName VARCHAR(50) NOT NULL,
+    lastName VARCHAR(50) NOT NULL,
+    dob DATE NOT NULL,
+    gender ENUM('Male', 'Female', 'Other') NOT NULL,
+    phone VARCHAR(15) UNIQUE,
+    address VARCHAR(255)
+);
+doctors table
+CREATE TABLE Doctors (
+    doctorID INT AUTO_INCREMENT PRIMARY KEY,
+    firstName VARCHAR(50) NOT NULL,
+    lastName VARCHAR(50) NOT NULL,
+    specialization VARCHAR(100) NOT NULL,
+    phone VARCHAR(15) UNIQUE,
+    email VARCHAR(100) UNIQUE
+);
+department table
+CREATE TABLE Departments (
+    deptID INT AUTO_INCREMENT PRIMARY KEY,
+    deptName VARCHAR(100) NOT NULL UNIQUE,
+    location VARCHAR(100)
+);
+
+Link doctors to departments (One-to-Many: A department has many doctors)
+ALTER TABLE Doctors
+ADD deptID INT,
+ADD CONSTRAINT fk_doctor_dept FOREIGN KEY (deptID) REFERENCES Departments(deptID);
+
+Appointments table
+CREATE TABLE Appointments (
+    appointmentID INT AUTO_INCREMENT PRIMARY KEY,
+    patientID INT NOT NULL,
+    doctorID INT NOT NULL,
+    appointmentDate DATETIME NOT NULL,
+    reason VARCHAR(255),
+    status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
+    FOREIGN KEY (patientID) REFERENCES Patients(patientID),
+    FOREIGN KEY (doctorID) REFERENCES Doctors(doctorID)
+);
+
+Treatments table
+CREATE TABLE Treatments (
+    treatmentID INT AUTO_INCREMENT PRIMARY KEY,
+    patientID INT NOT NULL,
+    doctorID INT NOT NULL,
+    treatmentDate DATE NOT NULL,
+    description TEXT,
+    FOREIGN KEY (patientID) REFERENCES Patients(patientID),
+    FOREIGN KEY (doctorID) REFERENCES Doctors(doctorID)
+);
+
+Medications table
+CREATE TABLE Medications (
+    medicationID INT AUTO_INCREMENT PRIMARY KEY,
+    medName VARCHAR(100) NOT NULL,
+    dosage VARCHAR(50) NOT NULL,
+    instructions TEXT
+);
+
+ Prescriptions table (Many-to-Many: Patients can get many meds, and meds can be prescribed to many patients)
+CREATE TABLE Prescriptions (
+    prescriptionID INT AUTO_INCREMENT PRIMARY KEY,
+    patientID INT NOT NULL,
+    doctorID INT NOT NULL,
+    medicationID INT NOT NULL,
+    prescribedDate DATE NOT NULL,
+    FOREIGN KEY (patientID) REFERENCES Patients(patientID),
+    FOREIGN KEY (doctorID) REFERENCES Doctors(doctorID),
+    FOREIGN KEY (medicationID) REFERENCES Medications(medicationID)
+);
+
+Billing table
+CREATE TABLE Billing (
+    billID INT AUTO_INCREMENT PRIMARY KEY,
+    patientID INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    billDate DATE NOT NULL,
+    status ENUM('Unpaid', 'Paid', 'Pending') DEFAULT 'Unpaid',
+    FOREIGN KEY (patientID) REFERENCES Patients(patientID)
+);
